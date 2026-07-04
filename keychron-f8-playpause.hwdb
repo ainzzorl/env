@@ -1,0 +1,13 @@
+# Keychron V6 Max (3434:0960): lock the function-row media/brightness keys
+# so they act as their secondary functions without holding Fn.
+# Match covers both keyboard interfaces (event-kbd and if02-event-kbd).
+# Scancodes are USB-HID usage IDs: F1=0x3a ... F12=0x45.
+evdev:input:b0003v3434p0960*
+ KEYBOARD_KEY_7003a=brightnessdown
+ KEYBOARD_KEY_7003b=brightnessup
+ KEYBOARD_KEY_70040=previoussong
+ KEYBOARD_KEY_70041=playpause
+ KEYBOARD_KEY_70042=nextsong
+ KEYBOARD_KEY_70043=mute
+ KEYBOARD_KEY_70044=volumedown
+ KEYBOARD_KEY_70045=volumeup
