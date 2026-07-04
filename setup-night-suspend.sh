@@ -13,10 +13,7 @@ Description=Suspend system overnight with wake alarm
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash -c '\
-  echo 0 > /sys/class/rtc/rtc0/wakealarm; \
-  echo "$(date -d "07:00 tomorrow" +%s)" > /sys/class/rtc/rtc0/wakealarm; \
-  systemctl suspend'
+ExecStart=/bin/bash -c 'rtcwake -m mem -t $(date -d "07:00 tomorrow" +%%s)'
 EOF
 
 echo "Creating systemd timer..."
