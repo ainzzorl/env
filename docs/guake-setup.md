@@ -1,6 +1,6 @@
 # Guake Setup on This Machine
 
-_Last documented: 2026-07-04_
+_Last documented: 2026-07-12_
 
 Quake-style drop-down terminal (hide/show on a hotkey).
 
@@ -84,10 +84,12 @@ Running Guake through **XWayland** restores positioning:
 GDK_BACKEND=x11 guake &
 ```
 Make it permanent with an autostart entry that always uses the X11 backend (this
-also handles "start at login"):
+also handles "start at login"). **Name the file `guake-xwayland.desktop`, NOT
+`guake.desktop`** — Guake owns the filename `guake.desktop` and will delete or
+overwrite it (see the [autostart gotcha](#gotcha-guake-deletes-its-own-autostart-file) below):
 ```sh
 mkdir -p ~/.config/autostart
-cat > ~/.config/autostart/guake.desktop <<'EOF'
+cat > ~/.config/autostart/guake-xwayland.desktop <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=Guake Terminal (XWayland)
@@ -97,6 +99,11 @@ Terminal=false
 X-GNOME-Autostart-enabled=true
 EOF
 ```
+> **Do NOT** enable Guake Preferences → "Start Guake at login" as an alternative.
+> That writes Guake's *own* `~/.config/autostart/guake.desktop` from a packaged
+> template whose line is a plain `Exec=guake` (no `GDK_BACKEND=x11`) — so it would
+> start centered on Wayland, the very bug we're avoiding. Keep `start-at-login`
+> **off** and rely on our own `guake-xwayland.desktop`.
 > On an X11 (GNOME on Xorg) session none of step 5 is needed — Guake positions
 > itself natively and even its built-in hotkey works. This is only required on
 > Wayland.
@@ -249,7 +256,8 @@ the monitor is simply pinned via `display-n`.
 
 ## Autostart
 
-**Configured** at `~/.config/autostart/guake.desktop` (created 2026-07-04):
+**Configured** at `~/.config/autostart/guake-xwayland.desktop` (re-created
+2026-07-12 with the corrected filename — see the gotcha below):
 
 ```ini
 [Desktop Entry]
@@ -264,6 +272,27 @@ X-GNOME-Autostart-enabled=true
 This starts Guake at every GNOME login **under XWayland**, so top-positioning
 works from boot with no manual step. The exact `Exec` line was verified to
 produce a top-aligned XWayland window (see above).
+
+### Gotcha: Guake deletes its own autostart file
+
+**The autostart file must NOT be named `guake.desktop`.** Guake manages that exact
+filename itself, keyed off its `start-at-login` preference. On **every startup**,
+`guake/prefs.py:refresh_user_start()` runs:
+
+- `start-at-login = true` → **copies** `/usr/share/guake/autostart-guake.desktop`
+  over `~/.config/autostart/guake.desktop` (plain `Exec=guake`, no XWayland).
+- `start-at-login = false` → **deletes** `~/.config/autostart/guake.desktop`.
+
+Since we keep `start-at-login` **off** (its template doesn't force XWayland), any
+file we place at `~/.config/autostart/guake.desktop` is **deleted the next time
+Guake starts**. That is exactly what happened: an earlier `guake.desktop` was
+created, then silently removed when Guake was next launched, so it never
+autostarted and — when launched by hand with a bare `guake` — came up centered.
+
+**Fix:** name our entry `guake-xwayland.desktop`. Guake only ever touches
+`guake.desktop`, so a differently-named file is invisible to it and survives.
+Verified 2026-07-12: `guake-xwayland.desktop` persists across a `guake -q; guake`
+restart, whereas `guake.desktop` is removed by it.
 
 > **Manual launches:** Guake is single-instance, so if it's already running (from
 > autostart) a bare `guake` just reaches the existing XWayland instance. But if
@@ -300,7 +329,8 @@ guake -q; GDK_BACKEND=x11 guake &
 - **Monitor:** pinned to the right/primary HDMI-1 screen (`mouse-display false`,
   `display-n 0`). Follow-the-mouse (`mouse-display true`) is **broken under
   XWayland** — see the follow-the-mouse section.
-- **Autostart:** `~/.config/autostart/guake.desktop` launches it under XWayland at
-  every login. Persists across reboots.
+- **Autostart:** `~/.config/autostart/guake-xwayland.desktop` launches it under
+  XWayland at every login. Named `-xwayland` (not `guake.desktop`) so Guake's own
+  `start-at-login` logic can't delete/overwrite it — see the autostart gotcha.
 - **Session type:** Wayland/GNOME (all of the above is Wayland-specific plumbing;
   on Xorg it would "just work").
