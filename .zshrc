@@ -139,3 +139,20 @@ source $HOME/env/.git_shortcuts
 
 export PATH="$PATH:$HOME/.local/bin"
 
+if [ -d "$HOME/opt/flutter" ]; then
+  export PATH="$PATH:$HOME/opt/flutter/bin"
+fi
+
+if [ -d "$HOME/Android/Sdk" ]; then
+  export ANDROID_HOME="$HOME/Android/Sdk"
+  export PATH="$PATH:$ANDROID_HOME/platform-tools"
+  export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin"
+  export PATH="$PATH:$ANDROID_HOME/emulator"
+fi
+
+if [ -d "$HOME/opt/android-studio/bin" ]; then
+  export PATH="$PATH:$HOME/opt/android-studio/bin"
+fi
+
+
+. "$HOME/.local/bin/env"
