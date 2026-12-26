@@ -6,7 +6,7 @@
       "apiKey": "$LOCAL_LLM_KEY",
       "models": [
         {
-          "id": "qwen4",
+          "id": "qwen4-35b-a3b",
           "name": "Qwen4 35B (local)",
           "reasoning": true,
           "input": [
@@ -17,7 +17,7 @@
           "maxTokens": 32768
         },
         {
-          "id": "flash-next",
+          "id": "qwen3.8-flash-next",
           "name": "Qwen3.8 Flash-Next (local)",
           "reasoning": true,
           "input": [
@@ -27,7 +27,7 @@
           "maxTokens": 32768
         },
         {
-          "id": "deepseek",
+          "id": "deepseek-v4-flash",
           "name": "DeepSeek V4 Flash (local)",
           "reasoning": true,
           "input": [

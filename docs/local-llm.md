@@ -7,16 +7,16 @@ something asks for it, replaces it when you ask for a different one, and unloads
 
 ## Use
 
-    pi --model local/qwen4:high      # or local/flash-next, local/deepseek; or pick one with /model
+    pi --model local/qwen4-35b-a3b:high      # or local/qwen3.8-flash-next, local/deepseek-v4-flash; or pick one with /model
 
-The first message waits for the model to load: about 10 seconds for `qwen4`, longer for the others.
+The first message waits for the model to load: about 10 seconds for `qwen4-35b-a3b`, longer for the others.
 Changing models unloads the current one, for every machine that is using it.
 
 Optional, from any machine:
 
-    llm-start qwen4    # load it ahead of time
-    llm-status         # what is loaded
-    llm-stop           # unload now and free the memory
+    llm-start qwen4-35b-a3b    # load it ahead of time
+    llm-status                 # what is loaded
+    llm-stop                   # unload now and free the memory
 
 There is also a web page at http://framework-desktop.local:8099/ui/ (sign in with the key).
 
@@ -43,10 +43,12 @@ starts at boot. It needs podman, and the models in `~/models`:
     uvx --from huggingface_hub hf download unsloth/DeepSeek-V4-Flash-0731-GGUF \
       --include 'UD-IQ2_XXS/*' --local-dir ~/models/deepseek-v4-flash
 
-`flash-next` (about 91 GiB) and `deepseek` (about 100 GiB) need a higher GPU memory limit, then a reboot:
+`qwen3.8-flash-next` (about 91 GiB) and `deepseek-v4-flash` (about 100 GiB) need a higher GPU memory limit, then a reboot:
 
-    sudo grubby --update-kernel=ALL --args="ttm.pages_limit=27262976"     # 104 GiB
-    sudo grubby --update-kernel=ALL --remove-args="ttm.pages_limit"       # undo
+    sudo grubby --update-kernel=ALL --args="ttm.pages_limit=27262976"
+
+This allows 104 GiB. After the reboot, `cat /sys/module/ttm/parameters/pages_limit` should print 27262976.
+To go back to the default later, run the same command with `--remove-args="ttm.pages_limit"` in place of `--args=...`.
 
 ## Change something
 
@@ -59,7 +61,7 @@ starts at boot. It needs podman, and the models in `~/models`:
 
 ## When it doesn't work
 
-- **Logs:** `journalctl --user -u llama-swap -f` on the server, and `podman logs -f llm-qwen4` for a loaded model.
+- **Logs:** `journalctl --user -u llama-swap -f` on the server, and `podman logs -f llm-qwen4-35b-a3b` for a loaded model.
 - **401:** the key is missing or wrong in this terminal. Check `.bashrc_local` and open a new terminal.
 - **Can't connect:** the server may be asleep (`setup-night-suspend.sh` suspends it at 22:45), or this machine can't look up
   `.local` names. Try `ping framework-desktop.local`.
