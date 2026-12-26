@@ -1,0 +1,13 @@
+[Unit]
+Description=Local LLM proxy (loads models on request)
+
+[Service]
+# LOCAL_LLM_KEY, written by setup-local-llm.sh
+EnvironmentFile=%h/.config/local-llm.env
+ExecStart=%h/.local/bin/llama-swap -config %h/env/local-llm/llama-swap.yaml -listen 0.0.0.0:8099
+Restart=on-failure
+KillMode=mixed
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

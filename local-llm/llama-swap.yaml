@@ -1,0 +1,32 @@
+# Loads local models on request, one at a time, and unloads them when idle.
+# See docs/local-llm.md. After editing: systemctl --user restart llama-swap
+apiKeys: ["${env.LOCAL_LLM_KEY}"]
+globalTTL: 1800            # unload after 30 idle minutes
+healthCheckTimeout: 600    # the big models take a while to load
+unloadTimeout: 30
+captureBuffer: 0           # don't keep prompts and replies in memory
+helpagent: { disable: true }
+
+macros:
+  podman: >-
+    podman run --rm --replace --name llm-${MODEL_ID} --security-opt label=disable
+    --device /dev/dri --device /dev/kfd --group-add keep-groups -p 127.0.0.1:${PORT}:8080
+  gufo: >-
+    ${podman} --userns=keep-id:uid=1000,gid=1000 -v ${env.HOME}/models:/models -e GUFO_MODELS_DIR=/models
+    ghcr.io/gufo-org/toolboxes/gufo-runtime:0.44.0
+    gufo serve llm --host 0.0.0.0 --port 8080 --sessions 1 --served-model-name ${MODEL_ID} --context 131072
+  llamacpp: >-
+    ${podman} -v ${env.HOME}/models:/models:ro docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv
+    llama-server --host 0.0.0.0 --port 8080 --alias ${MODEL_ID} -c 131072 -ngl 99 -fa on --jinja -np 1
+
+models:
+  qwen4:
+    cmd: ${gufo} --model qwen4-35b-a3b-q4 --speculative mtp --temperature 1.0 --top-p 0.95 --top-k 20
+    cmdStop: podman stop -t 10 llm-${MODEL_ID}
+  # These two need the higher GPU memory limit, see docs/local-llm.md
+  flash-next:
+    cmd: ${gufo} --model flash-next-q4 --temperature 1.0 --top-p 0.95 --top-k 20
+    cmdStop: podman stop -t 10 llm-${MODEL_ID}
+  deepseek:
+    cmd: ${llamacpp} -m /models/deepseek-v4-flash/UD-IQ2_XXS/DeepSeek-V4-Flash-0731-UD-IQ2_XXS-00001-of-00003.gguf
+    cmdStop: podman stop -t 10 llm-${MODEL_ID}

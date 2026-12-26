@@ -5,3 +5,30 @@ last-exit-status() {
 my-pid() {
     echo "$$"
 }
+
+# Local models, from any machine on the network. See docs/local-llm.md
+_llm() {
+    local route="$1"; shift
+    # the key goes through stdin so it doesn't show up in the process list
+    printf 'header = "Authorization: Bearer %s"\n' "$LOCAL_LLM_KEY" |
+        curl -sS --fail-with-body -K - "$@" "http://framework-desktop.local:8099$route"
+}
+
+llm-start() {
+    if [ -z "$1" ]; then echo "usage: llm-start qwen4|flash-next|deepseek"; return 1; fi
+    echo "Loading $1..."
+    _llm "/upstream/$1/health" -o /dev/null && echo "$1 is ready"
+}
+
+llm-stop() {
+    _llm /api/models/unload -X POST -o /dev/null && echo "Stopped"
+}
+
+llm-status() {
+    local out
+    out="$(_llm /running)" || { echo "$out"; return 1; }
+    echo "$out" | python3 -c 'import json, sys
+running = json.load(sys.stdin)["running"]
+for m in running: print(m["model"], m["state"])
+if not running: print("No model loaded")'
+}

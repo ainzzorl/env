@@ -1,0 +1,42 @@
+{
+  "providers": {
+    "local": {
+      "baseUrl": "http://framework-desktop.local:8099/v1",
+      "api": "openai-completions",
+      "apiKey": "$LOCAL_LLM_KEY",
+      "models": [
+        {
+          "id": "qwen4",
+          "name": "Qwen4 35B (local)",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 131072,
+          "maxTokens": 32768
+        },
+        {
+          "id": "flash-next",
+          "name": "Qwen3.8 Flash-Next (local)",
+          "reasoning": true,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 131072,
+          "maxTokens": 32768
+        },
+        {
+          "id": "deepseek",
+          "name": "DeepSeek V4 Flash (local)",
+          "reasoning": true,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 131072,
+          "maxTokens": 32768
+        }
+      ]
+    }
+  }
+}
