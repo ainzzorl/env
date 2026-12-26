@@ -4,6 +4,9 @@ case $- in
       *) return;;
 esac
 
+# Keep PATH free of duplicates from repeated appends below.
+typeset -U path PATH
+
 export ZSH="$HOME/.oh-my-zsh"
 
 ZSH_THEME="ainzzorl"
@@ -131,11 +134,22 @@ fi
 
 if [ -d "$HOME/.nvm" ]; then
   export NVM_DIR="$HOME/.nvm"
-  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-  [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-  # nvm skips the default alias if an nvm node is already on PATH (e.g. inherited
-  # from the tmux server's environment), so switch to it explicitly.
-  command -v nvm >/dev/null && nvm use --silent default >/dev/null
+  # Lazy-load nvm: sourcing nvm.sh and switching versions costs ~1s per shell,
+  # so defer it until nvm/node/npm/npx is first used.
+  _load_nvm() {
+    # Drop the shim functions (not _load_nvm itself: zsh refuses to unfunction
+    # a function with an active instance).
+    unfunction nvm node npm npx 2>/dev/null
+    [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+    [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+    # nvm skips the default alias if an nvm node is already on PATH (e.g. inherited
+    # from the tmux server's environment), so switch to it explicitly.
+    nvm use --silent default >/dev/null
+  }
+  for _cmd in nvm node npm npx; do
+    eval "${_cmd}() { _load_nvm; ${_cmd} \"\$@\"; }"
+  done
+  unset _cmd
 fi
 
 source $HOME/env/.git_shortcuts
