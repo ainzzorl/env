@@ -133,6 +133,9 @@ if [ -d "$HOME/.nvm" ]; then
   export NVM_DIR="$HOME/.nvm"
   [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
   [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+  # nvm skips the default alias if an nvm node is already on PATH (e.g. inherited
+  # from the tmux server's environment), so switch to it explicitly.
+  command -v nvm >/dev/null && nvm use --silent default >/dev/null
 fi
 
 source $HOME/env/.git_shortcuts
