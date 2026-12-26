@@ -28,5 +28,6 @@ models:
     cmd: ${gufo} --model flash-next-q4 --temperature 1.0 --top-p 0.95 --top-k 20
     cmdStop: podman stop -t 10 llm-${MODEL_ID}
   deepseek-v4-flash:
-    cmd: ${llamacpp} -m /models/deepseek-v4-flash/UD-IQ2_XXS/DeepSeek-V4-Flash-0731-UD-IQ2_XXS-00001-of-00003.gguf
+    # --cache-ram 0: no spare RAM for old prompts, the machine ran out of memory without it
+    cmd: ${llamacpp} --cache-ram 0 -m /models/deepseek-v4-flash/UD-IQ2_XXS/DeepSeek-V4-Flash-0731-UD-IQ2_XXS-00001-of-00003.gguf
     cmdStop: podman stop -t 10 llm-${MODEL_ID}
