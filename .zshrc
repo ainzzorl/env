@@ -134,22 +134,33 @@ fi
 
 if [ -d "$HOME/.nvm" ]; then
   export NVM_DIR="$HOME/.nvm"
-  # Lazy-load nvm: sourcing nvm.sh and switching versions costs ~1s per shell,
-  # so defer it until nvm/node/npm/npx is first used.
-  _load_nvm() {
-    # Drop the shim functions (not _load_nvm itself: zsh refuses to unfunction
-    # a function with an active instance).
-    unfunction nvm node npm npx 2>/dev/null
+  # Put the default node on PATH directly, without sourcing nvm.sh. It has to be
+  # really on PATH (not a shell function) so that "#!/usr/bin/env node" scripts
+  # and non-shell programs can find it.
+  _nvm_default=
+  [ -r "$NVM_DIR/alias/default" ] && _nvm_default="$(<"$NVM_DIR/alias/default")"
+  _nvm_dirs=()
+  case "$_nvm_default" in
+    v[0-9]*|[0-9]*)
+      _nvm_default="v${_nvm_default#v}"
+      _nvm_dirs=("$NVM_DIR/versions/node/$_nvm_default"(N/) "$NVM_DIR/versions/node/$_nvm_default".*(N/nOn)) ;;
+  esac
+  # Other aliases ("node", "lts/*", ...): use the newest installed version.
+  (( $#_nvm_dirs )) || _nvm_dirs=("$NVM_DIR"/versions/node/v*(N/nOn))
+  (( $#_nvm_dirs )) && path=("$_nvm_dirs[1]/bin" $path)
+  unset _nvm_default _nvm_dirs
+
+  # Lazy-load nvm itself: sourcing nvm.sh and switching versions costs ~1s per
+  # shell, so defer it until nvm is first used.
+  nvm() {
+    unfunction nvm
     [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
     [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
     # nvm skips the default alias if an nvm node is already on PATH (e.g. inherited
     # from the tmux server's environment), so switch to it explicitly.
     nvm use --silent default >/dev/null
+    nvm "$@"
   }
-  for _cmd in nvm node npm npx; do
-    eval "${_cmd}() { _load_nvm; ${_cmd} \"\$@\"; }"
-  done
-  unset _cmd
 fi
 
 source $HOME/env/.git_shortcuts
