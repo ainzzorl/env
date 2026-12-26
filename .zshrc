@@ -155,4 +155,4 @@ if [ -d "$HOME/opt/android-studio/bin" ]; then
 fi
 
 
-. "$HOME/.local/bin/env"
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
