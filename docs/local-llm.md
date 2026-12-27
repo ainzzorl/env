@@ -7,7 +7,7 @@ something asks for it, replaces it when you ask for a different one, and unloads
 
 ## Use
 
-    pi --model local/qwen4-35b-a3b:high      # or local/qwen3.8-flash-next, local/deepseek-v4-flash; or pick one with /model
+    pi --model local/qwen4-35b-a3b:high      # or local/mistral-5-nano, local/qwen3.8-flash-next, local/deepseek-v4-flash; or pick one with /model
 
 The first message waits for the model to load: about 10 seconds for `qwen4-35b-a3b`, longer for the others.
 Changing models unloads the current one, for every machine that is using it.
@@ -42,6 +42,8 @@ starts at boot. It needs podman, and the models in `~/models`:
       gufo model install qwen4-35b-a3b-q4        # or flash-next-q4
     uvx --from huggingface_hub hf download unsloth/DeepSeek-V4-Flash-0731-GGUF \
       --include 'UD-IQ2_XXS/*' --local-dir ~/models/deepseek-v4-flash
+    uvx --from huggingface_hub hf download unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF \
+      --include 'UD-Q4_K_XL/*' --local-dir ~/models/mistral-5-nano
 
 `qwen3.8-flash-next` (about 91 GiB) and `deepseek-v4-flash` (about 100 GiB) need a higher GPU memory limit, then a reboot:
 

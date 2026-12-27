@@ -15,7 +15,7 @@ _llm() {
 }
 
 llm-start() {
-    if [ -z "$1" ]; then echo "usage: llm-start qwen4-35b-a3b|qwen3.8-flash-next|deepseek-v4-flash"; return 1; fi
+    if [ -z "$1" ]; then echo "usage: llm-start qwen4-35b-a3b|mistral-5-nano|qwen3.8-flash-next|deepseek-v4-flash"; return 1; fi
     echo "Loading $1..."
     _llm "/upstream/$1/health" -o /dev/null && echo "$1 is ready"
 }
