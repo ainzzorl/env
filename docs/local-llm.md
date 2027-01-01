@@ -7,7 +7,7 @@ something asks for it, replaces it when you ask for a different one, and unloads
 
 ## Use
 
-    pi --model local/qwen4-35b-a3b:high      # or local/mistral-5-nano, local/qwen3.8-flash-next, local/deepseek-v4-flash; or pick one with /model
+    pi --model local/qwen4-35b-a3b:high      # or local/mistral-5-nano, local/gpt-oss-120b, local/gpt-oss-20b, local/qwen3.8-flash-next, local/deepseek-v4-flash; or pick one with /model
 
 The first message waits for the model to load: about 10 seconds for `qwen4-35b-a3b`, longer for the others.
 Changing models unloads the current one, for every machine that is using it.
@@ -44,6 +44,12 @@ starts at boot. It needs podman, and the models in `~/models`:
       --include 'UD-IQ2_XXS/*' --local-dir ~/models/deepseek-v4-flash
     uvx --from huggingface_hub hf download unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF \
       --include 'UD-Q4_K_XL/*' --local-dir ~/models/mistral-5-nano
+    uvx --from huggingface_hub hf download unsloth/gpt-oss-120b-GGUF \
+      --include 'UD-Q4_K_XL/*' --local-dir ~/models/gpt-oss-120b
+    uvx --from huggingface_hub hf download unsloth/gpt-oss-20b-GGUF \
+      --include 'gpt-oss-20b-UD-Q4_K_XL.gguf' --local-dir ~/models/gpt-oss-20b
+
+The GPT OSS models use low, medium and high reasoning effort in Pi.
 
 `qwen3.8-flash-next` (about 91 GiB) and `deepseek-v4-flash` (about 100 GiB) need a higher GPU memory limit, then a reboot:
 
