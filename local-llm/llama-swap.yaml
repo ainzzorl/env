@@ -1,10 +1,13 @@
 # Loads local models on request; coding models swap, other models coexist.
-# See docs/local-llm.md. After editing: systemctl --user restart llama-swap
+# See docs/local-llm.md. After editing: ~/env/local-llm/apply.sh
 apiKeys: ["${env.LOCAL_LLM_KEY}"]
 globalTTL: 1800            # unload after 30 idle minutes
 healthCheckTimeout: 600    # the big models take a while to load
 unloadTimeout: 30
 captureBuffer: 0           # don't keep prompts and replies in memory
+# Keep activity stats in SQLite across proxy restarts; captures stay disabled.
+store:
+  path: ${env.HOME}/.local/share/llama-swap/activity.db
 helpagent: { disable: true }
 
 macros:

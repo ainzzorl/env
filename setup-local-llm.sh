@@ -21,6 +21,7 @@ ln -sfn "$env_dir/pi/models.json" "$target"
 echo "Linked $target"
 
 if [ "${1:-}" = server ]; then
+  mkdir -p "$HOME/.local/share/llama-swap"
   if ! "$HOME/.local/bin/llama-swap" -version 2>/dev/null | grep -qw "v\?$version"; then
     tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
     curl -fL --retry 5 -o "$tmp/ls.tgz" "https://github.com/mostlygeek/llama-swap/releases/download/v$version/llama-swap_${version}_linux_amd64.tar.gz"

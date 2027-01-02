@@ -17,6 +17,8 @@ Optional, from any machine:
     llm-stop                   # unload now and free the memory
 
 There is also a web page at http://framework-desktop.local:8099/ui/ (sign in with the key).
+Activity stats are saved in `~/.local/share/llama-swap/activity.db` on the server, so they survive proxy restarts.
+Prompts and replies are not captured or saved.
 
 ## Set up another machine
 
@@ -60,7 +62,7 @@ To go back to the default later, run the same command with `--remove-args="ttm.p
 
 | What | Where |
 |------|-------|
-| Models and their settings | `local-llm/llama-swap.yaml`, then `systemctl --user restart llama-swap` |
+| Models and their settings | `local-llm/llama-swap.yaml`, then `~/env/local-llm/apply.sh` |
 | What Pi offers | `pi/models.json` |
 | Server name or port | `pi/models.json`, `_llm` in `.bashrc_functions`, `local-llm/llama-swap.service` |
 | Key | `.bashrc_local` on every machine; on the server, then run `setup-local-llm.sh server` |

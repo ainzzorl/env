@@ -10,6 +10,7 @@ if [[ ! -x "$llama_swap" ]]; then
   exit 1
 fi
 
+mkdir -p "$HOME/.local/share/llama-swap"
 "$llama_swap" -config "$config" -validate
 systemctl --user restart llama-swap
 echo "llama-swap restarted with $config"
