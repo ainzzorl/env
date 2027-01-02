@@ -2,15 +2,13 @@
 
 Models run on `framework-desktop` and can be used from any machine on the home network.
 
-A small proxy ([llama-swap](https://github.com/mostlygeek/llama-swap)) listens on port 8099. It loads a model when
-something asks for it, replaces it when you ask for a different one, and unloads it after 30 idle minutes.
+A small proxy ([llama-swap](https://github.com/mostlygeek/llama-swap)) listens on port 8099.
 
 ## Use
 
     pi --model local/qwen4-35b-a3b:high      # or local/mistral-5-nano, local/gpt-oss-120b, local/gpt-oss-20b, local/qwen3.8-flash-next, local/deepseek-v4-flash; or pick one with /model
 
 The first message waits for the model to load: about 10 seconds for `qwen4-35b-a3b`, longer for the others.
-Changing models unloads the current one, for every machine that is using it.
 
 Optional, from any machine:
 
@@ -62,7 +60,7 @@ To go back to the default later, run the same command with `--remove-args="ttm.p
 
 | What | Where |
 |------|-------|
-| Models, their settings, idle time (`globalTTL`) | `local-llm/llama-swap.yaml`, then `systemctl --user restart llama-swap` |
+| Models and their settings | `local-llm/llama-swap.yaml`, then `systemctl --user restart llama-swap` |
 | What Pi offers | `pi/models.json` |
 | Server name or port | `pi/models.json`, `_llm` in `.bashrc_functions`, `local-llm/llama-swap.service` |
 | Key | `.bashrc_local` on every machine; on the server, then run `setup-local-llm.sh server` |
